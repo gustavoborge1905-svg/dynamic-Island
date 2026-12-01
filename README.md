@@ -1,67 +1,71 @@
-# Dynamic Island (Android)
+# Dynamic Island para Android
 
-App Android que simula a "Dynamic Island" do iPhone: uma pílula flutuante no topo da tela
-que mostra o ícone, título e texto das suas notificações, com animação de expandir/retrair.
+Aplicativo Android que simula a Dynamic Island do iPhone: uma pílula flutuante no topo da tela que mostra o ícone, o título e o texto das notificações, com animação de expandir e recolher.
+
+## Requisitos
+
+- Android Studio Hedgehog ou mais recente para desenvolvimento local.
+- JDK 17.
+- Android SDK Platform 34.
+- Android 8.0 (API 26) ou superior no celular.
+
+## Como executar no Android Studio
+
+1. Baixe ou clone este repositório.
+2. Abra a pasta `DynamicIsland` no Android Studio.
+3. Aguarde a sincronização do Gradle.
+4. Conecte um celular Android ou inicie um emulador com Android 8.0/API 26 ou superior.
+5. Clique em Run (▶) para instalar e executar.
+6. No aplicativo, conceda o acesso às notificações e a permissão para sobrepor outros apps. Depois, ative a opção **Ativar a Ilha**.
+
+## Como baixar o APK pelo GitHub
+
+Este repositório inclui uma automação do GitHub Actions que compila um APK de teste:
+
+1. Envie o conteúdo deste projeto para um repositório GitHub.
+2. Abra a aba **Actions** e selecione **Build Android APK**. Também é possível aguardar um envio para a branch `main`.
+3. Quando a execução terminar com sucesso, abra a execução e procure a seção **Artifacts**.
+4. Baixe `DynamicIsland-APK` e extraia o arquivo `app-debug.apk`.
+
+### Criar uma Release pública
+
+Para publicar o APK na área **Releases** do GitHub:
+
+1. Crie e envie uma tag no formato `v1.0.0`.
+2. O GitHub Actions compilará o aplicativo automaticamente.
+3. Quando a compilação terminar, uma Release será criada com `app-debug.apk` anexado.
+
+Exemplo de comandos, executados na pasta do projeto:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+> **Importante:** o fluxo atual gera um APK `debug`, assinado com a chave de depuração do Android. Ele serve para testes e distribuição inicial, mas não é a configuração ideal para publicação na Google Play. Para uma versão de produção, configure uma chave de assinatura privada e guarde-a em segurança, preferencialmente nos GitHub Secrets. Nunca envie o arquivo keystore ou suas senhas ao repositório.
 
 ## Como funciona
 
-- `IslandNotificationListenerService` — um `NotificationListenerService` que recebe todas
-  as notificações do sistema (precisa de permissão especial, concedida manualmente pelo usuário).
-- `IslandOverlayService` — um serviço em primeiro plano que desenha uma janela flutuante
-  (`TYPE_APPLICATION_OVERLAY`) por cima de qualquer app, anima a expansão da ilha e enfileira
-  até 5 notificações recentes.
-- `MainActivity` — tela simples com dois botões (conceder as duas permissões) e um switch
-  para ligar/desligar a ilha.
+- `IslandNotificationListenerService`: recebe as notificações do sistema, mediante autorização especial do usuário.
+- `IslandOverlayService`: desenha a janela flutuante por cima dos outros aplicativos e anima sua expansão/retração.
+- `MainActivity`: tela para conceder as permissões e ligar/desligar a ilha.
 
 ## Permissões necessárias
 
-1. **Acesso às notificações** (`Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS`) — permite
-   ler o conteúdo das notificações.
-2. **Sobrepor outros apps** (`Settings.ACTION_MANAGE_OVERLAY_PERMISSION`) — permite desenhar
-   a ilha por cima de qualquer tela.
+1. **Acesso às notificações**: permite ler o conteúdo das notificações.
+2. **Sobrepor outros apps**: permite desenhar a ilha por cima de outras telas.
 
-Ambas são concedidas manualmente pelo usuário dentro do próprio app (os botões já abrem a
-tela certa do sistema).
+As permissões são concedidas manualmente pelo usuário nas configurações do Android, abertas pelos botões do aplicativo.
 
-## Como abrir e rodar
+## Personalizações
 
-1. Abra a pasta `DynamicIsland` no **Android Studio** (Hedgehog ou mais recente).
-2. Deixe o Android Studio sincronizar o Gradle (ele gera o `gradlew`/wrapper automaticamente
-   se ainda não existir, usando a versão definida em `gradle/wrapper/gradle-wrapper.properties`).
-3. Conecte o celular (ou use um emulador com Android 8.0+/API 26, que é o `minSdk`) e rode o
-   app com o botão ▶.
-4. No app: toque nos dois botões para conceder as permissões, depois ative o switch "Ativar a Ilha".
-5. Mande uma notificação de teste (WhatsApp, e-mail etc.) e observe a ilha expandir no topo.
-
-## Como subir isso para o GitHub
-
-No terminal, dentro da pasta `DynamicIsland`:
-
-```bash
-git init
-git add .
-git commit -m "Primeiro commit: Dynamic Island para Android"
-git branch -M main
-git remote add origin https://github.com/SEU_USUARIO/dynamic-island-android.git
-git push -u origin main
-```
-
-Troque `SEU_USUARIO` pelo seu usuário do GitHub e crie antes o repositório vazio em
-github.com/new (sem README, para não dar conflito).
-
-## Personalizações fáceis
-
-- Cores da ilha: `app/src/main/res/values/colors.xml`.
-- Tempo até a ilha recolher sozinha: constante `AUTO_COLLAPSE_MS` em `IslandOverlayService.kt`.
-- Tamanho da pílula (fechada/aberta): constantes `COLLAPSED_WIDTH_DP`, `COLLAPSED_HEIGHT_DP`,
-  `EXPANDED_HEIGHT_DP` em `IslandOverlayService.kt`.
-- Quantidade de notificações guardadas na fila: `if (queue.size > 5)` em `IslandOverlayService.kt`.
+- Cores: `app/src/main/res/values/colors.xml`.
+- Tempo até recolher: `AUTO_COLLAPSE_MS` em `IslandOverlayService.kt`.
+- Tamanho da ilha: `COLLAPSED_WIDTH_DP`, `COLLAPSED_HEIGHT_DP` e `EXPANDED_HEIGHT_DP` em `IslandOverlayService.kt`.
+- Quantidade de notificações na fila: condição `queue.size > 5` em `IslandOverlayService.kt`.
 
 ## Limitações conhecidas
 
-- Em alguns fabricantes (Xiaomi, Samsung, e também Motorola em certos casos) é preciso liberar
-  manualmente "Executar em segundo plano" / desativar a otimização de bateria para o serviço
-  não ser encerrado pelo sistema.
-- O ícone mostrado é o `smallIcon` que cada app define na notificação; alguns apps enviam um
-  ícone monocromático simples (isso é do próprio Android, não do nosso app).
-- Não há swipe-to-dismiss nem gestos avançados ainda — toque na ilha expande/recolhe.
+- Alguns fabricantes, incluindo Xiaomi, Samsung e Motorola, podem exigir liberar a execução em segundo plano ou ajustar a otimização de bateria.
+- O ícone exibido é o `smallIcon` fornecido pelo aplicativo que enviou a notificação.
+- Ainda não há gestos avançados de deslizar para dispensar notificações; tocar na ilha expande ou recolhe seu conteúdo.
